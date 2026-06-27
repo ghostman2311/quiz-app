@@ -1,6 +1,6 @@
 # Quiz App
 
-MCQ practice app with spaced repetition — built for UPSC + technical subjects.
+MCQ practice app with spaced repetition — built for technical subjects.
 
 ## Quick start
 
