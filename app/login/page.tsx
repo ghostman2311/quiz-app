@@ -6,7 +6,7 @@ export default function LoginPage() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center px-4">
       <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-8 w-full max-w-sm text-center">
         <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-1">Quiz App</h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-8">UPSC &amp; technical prep</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-8">technical prep</p>
         <button
           onClick={() => signIn('google', { callbackUrl: '/' })}
           className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-sm font-medium text-gray-700 dark:text-gray-300"

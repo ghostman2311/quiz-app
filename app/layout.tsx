@@ -6,7 +6,7 @@ import { auth } from '@/auth'
 
 export const metadata: Metadata = {
   title: 'Quiz App',
-  description: 'UPSC & technical MCQ prep with spaced repetition',
+  description: 'technical MCQ prep with spaced repetition',
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

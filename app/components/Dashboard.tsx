@@ -23,7 +23,7 @@ export default function Dashboard({ onImport, onStartSetup }: Props) {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Quiz App</h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">UPSC &amp; technical prep</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">technical prep</p>
           </div>
           <div className="flex gap-2">
             <button
