@@ -1,10 +1,11 @@
-import NextAuth from 'next-auth'
-import Google from 'next-auth/providers/google'
-import { DrizzleAdapter } from '@auth/drizzle-adapter'
-import { db } from '@/app/db'
-import { users, accounts, sessions, verificationTokens } from '@/app/db/schema'
+import NextAuth from "next-auth";
+import Google from "next-auth/providers/google";
+import { DrizzleAdapter } from "@auth/drizzle-adapter";
+import { db } from "@/app/db";
+import { users, accounts, sessions, verificationTokens } from "@/app/db/schema";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
   adapter: DrizzleAdapter(db, {
     usersTable: users,
     accountsTable: accounts,
@@ -17,12 +18,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
   ],
-  session: { strategy: 'database' },
-  pages: { signIn: '/login' },
+  session: { strategy: "database" },
+  pages: { signIn: "/login" },
   callbacks: {
     session({ session, user }) {
-      session.user.id = user.id
-      return session
+      session.user.id = user.id;
+      return session;
     },
   },
-})
+});
