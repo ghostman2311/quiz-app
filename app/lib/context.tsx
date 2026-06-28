@@ -1,17 +1,19 @@
 'use client'
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react'
 import { Question, SRData, HistoryEntry, SessionAnswer } from '../types'
-import { loadFromStorage, saveToStorage } from '../lib/utils'
 
 interface AppState {
   questions: Question[]
   sr: Record<string, SRData>
   history: HistoryEntry[]
   session: SessionAnswer[]
-  setQuestions: (q: Question[]) => void
+  loading: boolean
+  setQuestions: (q: Question[]) => Promise<void>
+  syncSR: (updates: Record<string, SRData>) => Promise<void>
   setSR: (sr: Record<string, SRData>) => void
-  addHistory: (h: HistoryEntry) => void
+  addHistory: (h: HistoryEntry) => Promise<void>
   setSession: (s: SessionAnswer[]) => void
+  refresh: () => Promise<void>
 }
 
 const AppContext = createContext<AppState | null>(null)
@@ -21,23 +23,64 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [sr, setSRState] = useState<Record<string, SRData>>({})
   const [history, setHistory] = useState<HistoryEntry[]>([])
   const [session, setSession] = useState<SessionAnswer[]>([])
+  const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    setQuestionsState(loadFromStorage('quiz_questions', []))
-    setSRState(loadFromStorage('quiz_sr', {}))
-    setHistory(loadFromStorage('quiz_history', []))
+  const refresh = useCallback(async () => {
+    setLoading(true)
+    try {
+      const [qRes, srRes, hRes] = await Promise.all([
+        fetch('/api/questions'),
+        fetch('/api/sr'),
+        fetch('/api/history'),
+      ])
+      if (qRes.ok) setQuestionsState(await qRes.json())
+      if (srRes.ok) setSRState(await srRes.json())
+      if (hRes.ok) setHistory(await hRes.json())
+    } catch (e) {
+      console.error('Failed to load data', e)
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
-  const setQuestions = (q: Question[]) => { setQuestionsState(q); saveToStorage('quiz_questions', q) }
-  const setSR = (s: Record<string, SRData>) => { setSRState(s); saveToStorage('quiz_sr', s) }
-  const addHistory = (h: HistoryEntry) => {
-    const next = [...history, h]
-    setHistory(next)
-    saveToStorage('quiz_history', next)
+  useEffect(() => { refresh() }, [refresh])
+
+  const setQuestions = async (q: Question[]) => {
+    const res = await fetch('/api/questions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(q),
+    })
+    if (res.ok) setQuestionsState(q)
+    else throw new Error(await res.text())
+  }
+
+  // Called after a quiz session with the updated SR map
+  const syncSR = async (updates: Record<string, SRData>) => {
+    setSRState(updates)
+    const payload = Object.entries(updates).map(([questionId, d]) => ({
+      questionId, ...d,
+    }))
+    await fetch('/api/sr', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+  }
+
+  const setSR = (s: Record<string, SRData>) => setSRState(s)
+
+  const addHistory = async (h: HistoryEntry) => {
+    setHistory(prev => [h, ...prev])
+    await fetch('/api/history', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(h),
+    })
   }
 
   return (
-    <AppContext.Provider value={{ questions, sr, history, session, setQuestions, setSR, addHistory, setSession }}>
+    <AppContext.Provider value={{ questions, sr, history, session, loading, setQuestions, syncSR, setSR, addHistory, setSession, refresh }}>
       {children}
     </AppContext.Provider>
   )
